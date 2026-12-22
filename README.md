@@ -36,16 +36,31 @@ The application starts on `http://localhost:8080`.
 
 ## API Endpoints
 
-| Method | Path              | Description          |
-|--------|-------------------|----------------------|
-| GET    | `/`               | Hello world message  |
-| GET    | `/orders`         | List orders          |
-| POST   | `/orders/{id}`    | Create/submit order  |
-| GET    | `/payments`       | List payments        |
-| GET    | `/payments/{id}`  | Get payment by id    |
-| GET    | `/pricing`        | List pricing         |
-| GET    | `/pricing/{id}`   | Get pricing by id    |
-| GET    | `/products`       | List products        |
+| Method | Path              | Response | Description                                  |
+|--------|-------------------|----------|----------------------------------------------|
+| GET    | `/`               | text     | Hello world message                          |
+| GET    | `/orders`         | text     | List orders                                  |
+| POST   | `/orders/{id}`    | text     | Get order by id (mapped as POST)             |
+| GET    | `/payments`       | text     | List payments                                |
+| GET    | `/payments/{id}`  | text     | Get payment by id                            |
+| GET    | `/pricing`        | JSON     | Pricing plans for the product (see below)    |
+| GET    | `/pricing/{id}`   | text     | Get pricing details by id                    |
+| GET    | `/products`       | text     | List products                                |
+
+### Example: `GET /pricing`
+
+```json
+{
+  "product": "Duesteer",
+  "currency": "USD",
+  "plans": [
+    { "name": "Monthly", "price": 9.99 },
+    { "name": "Yearly",  "price": 59.99 }
+  ]
+}
+```
+
+Built from `PricingResponseDTO` (product, currency, plans) and `PricingPlanDTO` (name, price). Values are currently hardcoded in `PricingService`.
 
 ## Project Structure
 
@@ -54,6 +69,7 @@ src/main/java/
 ├── com/duesteer/main/
 │   ├── MainApplication.java      # Entry point
 │   ├── controller/               # Order, Payment, Pricing controllers
+│   ├── DTO/                      # PricingResponseDTO, PricingPlanDTO
 │   └── service/                  # Order, Payment services
 └── com/prashant/
     ├── controller/               # Products controller
