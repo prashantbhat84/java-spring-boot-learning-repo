@@ -4,6 +4,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.duesteer.main.DTO.PricingResponseDTO;
 import com.prashant.service.PricingService;
 
 @RestController
@@ -17,7 +18,7 @@ public class PricingController {
     }
 
     @GetMapping
-    public String getPricing() {
+    public PricingResponseDTO getPricing() {
         return pricingService.getPricing();
     }
 

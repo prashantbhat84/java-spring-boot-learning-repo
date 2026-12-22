@@ -1,12 +1,26 @@
 package com.prashant.service;
 
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 
+import com.duesteer.main.DTO.PricingPlanDTO;
+import com.duesteer.main.DTO.PricingResponseDTO;
 @Service
 public class PricingService {
 
-    public String getPricing() {
-        return "{\"message\":\"Pricing details returned successfully\"}";
+      public PricingResponseDTO getPricing() {
+
+        List<PricingPlanDTO> plans = List.of(
+            new PricingPlanDTO("Monthly", 9.99),
+            new PricingPlanDTO("Yearly", 59.99)
+        );
+
+        return new PricingResponseDTO(
+            "Duesteer",
+            "USD",
+            plans
+        );
     }
 
     public String getPricingById(Long id) {
