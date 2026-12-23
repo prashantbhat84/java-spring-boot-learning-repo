@@ -1,0 +1,91 @@
+package com.duesteer.main.exception;
+
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import com.duesteer.main.DTO.APIErrorResponse;
+
+import tools.jackson.core.JacksonException.Reference;
+import tools.jackson.databind.DatabindException;
+
+@RestControllerAdvice
+public class GlobalException {
+        @ExceptionHandler(ProductNotFoundException.class)
+        public ResponseEntity<APIErrorResponse> handleProductNotFound(
+                        ProductNotFoundException exception) {
+                System.out.println("Handling ProductNotFoundException: " + exception.getMessage());
+
+                APIErrorResponse response = new APIErrorResponse(
+                                exception.getMessage(),
+                                null,
+                                LocalDateTime.now());
+
+                return ResponseEntity
+                                .status(HttpStatus.NOT_FOUND)
+                                .body(response);
+        }
+
+        @ExceptionHandler(MethodArgumentNotValidException.class)
+        public ResponseEntity<APIErrorResponse> handleValidationErrors(
+                        MethodArgumentNotValidException exception) {
+
+                Map<String, String> errors = new HashMap<>();
+
+                exception.getBindingResult()
+                                .getFieldErrors()
+                                .forEach(error -> errors.put(error.getField(), error.getDefaultMessage()));
+
+                APIErrorResponse response = new APIErrorResponse(
+                                "Validation failed",
+                                errors,
+                                LocalDateTime.now());
+
+                return ResponseEntity
+                                .status(HttpStatus.BAD_REQUEST)
+                                .body(response);
+        }
+
+        @ExceptionHandler(HttpMessageNotReadableException.class)
+        public ResponseEntity<APIErrorResponse> handleHttpMessageNotReadable(
+                        HttpMessageNotReadableException exception) {
+
+                Map<String, String> errors = new HashMap<>();
+
+                Throwable cause = exception;
+
+                while (cause != null) {
+                        if (cause instanceof DatabindException mappingException) {
+
+                                for (Reference reference : mappingException.getPath()) {
+                                        String field = reference.getPropertyName();
+
+                                        if (field != null) {
+                                                errors.put(field, "Invalid data type or value");
+                                        }
+                                }
+
+                                break;
+                        }
+
+                        cause = cause.getCause();
+                }
+
+                APIErrorResponse response = new APIErrorResponse(
+                                "Invalid request body",
+                                errors.isEmpty() ? null : errors,
+                                LocalDateTime.now());
+
+                return ResponseEntity
+                                .status(HttpStatus.BAD_REQUEST)
+                                .body(response);
+        }
+
+}
