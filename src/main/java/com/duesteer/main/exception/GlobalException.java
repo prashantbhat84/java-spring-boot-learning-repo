@@ -4,12 +4,15 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import com.duesteer.main.DTO.APIErrorResponse;
 
@@ -18,6 +21,8 @@ import tools.jackson.databind.DatabindException;
 
 @RestControllerAdvice
 public class GlobalException {
+        private static final Logger logger = LoggerFactory.getLogger(GlobalException.class);
+
         @ExceptionHandler(ProductNotFoundException.class)
         public ResponseEntity<APIErrorResponse> handleProductNotFound(
                         ProductNotFoundException exception) {
@@ -88,4 +93,33 @@ public class GlobalException {
                                 .body(response);
         }
 
+        @ExceptionHandler(NoResourceFoundException.class)
+        public ResponseEntity<APIErrorResponse> handleNotFound(
+                        NoResourceFoundException exception) {
+
+                APIErrorResponse response = new APIErrorResponse(
+                                "Endpoint not found",
+                                null,
+                                LocalDateTime.now());
+
+                return ResponseEntity
+                                .status(HttpStatus.NOT_FOUND)
+                                .body(response);
+        }
+
+        @ExceptionHandler(Exception.class)
+        public ResponseEntity<APIErrorResponse> handleGenericException(
+                        Exception exception) {
+
+                logger.error("Unexpected server error", exception);
+
+                APIErrorResponse response = new APIErrorResponse(
+                                "Something went wrong. Please try again later.",
+                                null,
+                                LocalDateTime.now());
+
+                return ResponseEntity
+                                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                                .body(response);
+        }
 }
